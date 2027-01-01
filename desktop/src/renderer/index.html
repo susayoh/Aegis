@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src http://127.0.0.1:* http://localhost:*; img-src 'self' data:;">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aegis WAF</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="shield">A</span>
+        <div>
+          <div class="brand-name">Aegis WAF</div>
+          <div class="brand-sub">Desktop Console</div>
+        </div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-row">
+          <span id="statusDot" class="dot dot-stopped"></span>
+          <span id="statusLabel" class="status-label">Stopped</span>
+        </div>
+        <div id="statusMeta" class="status-meta">Not running</div>
+        <div class="btn-row">
+          <button id="startBtn" class="btn primary" type="button">Start</button>
+          <button id="stopBtn" class="btn danger" type="button" disabled>Stop</button>
+          <button id="restartBtn" class="btn" type="button" disabled>Restart</button>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-item active" data-tab="dashboard" type="button">Live Dashboard</button>
+        <button class="nav-item" data-tab="logs" type="button">Process Logs</button>
+        <button class="nav-item" data-tab="settings" type="button">Config &amp; Settings</button>
+      </nav>
+
+      <div class="actions-section">
+        <div class="section-title">Quick Actions</div>
+        <button id="sampleBtn" class="btn full" type="button" disabled>Fire Sample Traffic &amp; Attacks</button>
+        <button id="reloadBtn" class="btn full" type="button" disabled>Hot-Reload Config</button>
+        <button id="browserBtn" class="btn full" type="button" disabled>Open in Browser</button>
+        <button id="openCfgBtn" class="btn full" type="button">Open Config File</button>
+        <button id="openLogsBtn" class="btn full" type="button">Open Logs Folder</button>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </aside>
+
+    <main class="workspace">
+      <section id="tab-dashboard" class="tab active">
+        <div id="emptyState" class="empty-state">
+          <div class="empty-shield">A</div>
+          <h1>Aegis WAF is stopped</h1>
+          <p id="emptyDesc">Start in <strong>Demo Mode</strong> to launch built-in dummy backends and watch live WAF protection immediately, or switch to <strong>Quick Proxy</strong> / <strong>Config File</strong> in Settings to protect your own app.</p>
+          <div class="empty-actions">
+            <button id="emptyStartBtn" class="btn primary large" type="button">Start Aegis</button>
+            <button id="emptySettingsBtn" class="btn large" type="button">Configure Upstream</button>
+          </div>
+          <div id="errorBox" class="error-box"></div>
+        </div>
+        <iframe id="dashboardFrame" class="dashboard-frame" title="Aegis Live Dashboard" hidden></iframe>
+      </section>
+
+      <section id="tab-logs" class="tab">
+        <header class="tab-header">
+          <div>
+            <h2>Process Logs</h2>
+            <p class="muted">Live stdout/stderr stream from Aegis and built-in demo upstreams.</p>
+          </div>
+          <div class="btn-row">
+            <button id="copyLogsBtn" class="btn" type="button">Copy All</button>
+            <button id="clearLogsBtn" class="btn" type="button">Clear</button>
+          </div>
+        </header>
+        <div id="logViewer" class="log-viewer"></div>
+      </section>
+
+      <section id="tab-settings" class="tab">
+        <header class="tab-header">
+          <div>
+            <h2>Config &amp; Settings</h2>
+            <p class="muted">Choose how Aegis runs. Changes save locally and apply on next start or restart.</p>
+          </div>
+        </header>
+        <form id="settingsForm" class="settings-form">
+          <div class="field-group">
+            <label class="label">Launch Mode</label>
+            <div class="mode-cards">
+              <label class="mode-card">
+                <input type="radio" name="configMode" value="demo">
+                <span><strong>Demo Mode</strong><small>Runs Aegis + built-in dummy web/api backends</small></span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="configMode" value="quick">
+                <span><strong>Quick Proxy</strong><small>Put Aegis in front of one upstream URL</small></span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="configMode" value="file">
+                <span><strong>Config File</strong><small>Use your own aegis.json / aegis.yaml</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid-2" id="quickFields">
+            <div class="field">
+              <label class="label" for="upstreamUrl">Upstream URL</label>
+              <input id="upstreamUrl" type="url" placeholder="http://127.0.0.1:3000">
+            </div>
+            <div class="field">
+              <label class="label" for="securityMode">WAF Mode</label>
+              <select id="securityMode">
+                <option value="enforce">Enforce (block attacks)</option>
+                <option value="monitor">Monitor (log only, no blocks)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="fileFields" hidden>
+            <label class="label" for="configPath">Config File Path (.json / .yaml)</label>
+            <div class="file-row">
+              <input id="configPath" type="text" placeholder="C:\path\to\aegis.json">
+              <button id="browseBtn" class="btn" type="button">Browse…</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label class="label" for="listenPort">Aegis Listen Port</label>
+              <input id="listenPort" type="number" min="1" max="65535" value="8080">
+            </div>
+            <div class="field">
+              <label class="label" for="adminApiKey">Admin API Key (optional)</label>
+              <input id="adminApiKey" type="password" placeholder="Leave blank for local-only open dashboard">
+            </div>
+          </div>
+
+          <div class="grid-2" id="demoPorts">
+            <div class="field">
+              <label class="label" for="demoWebPort">Demo Web Upstream Port</label>
+              <input id="demoWebPort" type="number" min="1" max="65535" value="13000">
+            </div>
+            <div class="field">
+              <label class="label" for="demoApiPort">Demo API Upstream Port</label>
+              <input id="demoApiPort" type="number" min="1" max="65535" value="13001">
+            </div>
+          </div>
+
+          <div class="checks">
+            <label class="check"><input id="autoStart" type="checkbox"> Auto-start Aegis when Desktop opens</label>
+            <label class="check"><input id="minimizeToTray" type="checkbox"> Keep running in system tray when window closes</label>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn primary" type="submit">Save Settings</button>
+            <button id="saveAndRestartBtn" class="btn" type="button">Save &amp; Start / Restart</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

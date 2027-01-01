@@ -2,6 +2,9 @@ node_modules/
 dist/
 coverage/
 logs/
+desktop/node_modules/
+desktop/dist/
+desktop/release/
 *.log
 *.local.json
 *.local.yaml

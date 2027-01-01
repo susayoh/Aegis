@@ -108,6 +108,17 @@ chmod +x scripts/attack-test.sh
 
 Open `http://127.0.0.1:8080/_aegis/dashboard` to view live traffic, blocks, metrics, and active bans.
 
+### Desktop App (Electron)
+
+A standalone desktop wrapper lives in [desktop/](desktop/README.md) with Start/Stop/Restart controls, system tray, Demo / Quick Proxy / Config File modes, live embedded dashboard, process log console, and a one-click **Fire Sample Traffic & Attacks** button:
+
+```bash
+npm run desktop:install
+npm run desktop:start
+```
+
+Build a portable Windows executable with `npm run desktop:dist:win` (output in `desktop/release/`).
+
 ---
 
 ## Deploying in Front of an Existing App

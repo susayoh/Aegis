@@ -1,0 +1,81 @@
+{
+  "name": "@susayoh/aegis-desktop",
+  "version": "1.0.0",
+  "description": "Desktop wrapper and control panel for Aegis WAF & Reverse Proxy",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": {
+    "icon": "node scripts/generate-icon.mjs",
+    "build": "node scripts/generate-icon.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "npm run build && electron .",
+    "launch": "electron .",
+    "pack": "npm run build && electron-builder --dir",
+    "dist:win": "npm run build && electron-builder --win portable",
+    "dist:mac": "npm run build && electron-builder --mac dmg",
+    "dist:linux": "npm run build && electron-builder --linux AppImage"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12",
+    "typescript": "^5.7.3"
+  },
+  "build": {
+    "appId": "com.susayoh.aegis.desktop",
+    "productName": "Aegis WAF",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "src/renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../dist",
+        "to": "aegis/dist"
+      },
+      {
+        "from": "../node_modules/yaml",
+        "to": "aegis/node_modules/yaml"
+      },
+      {
+        "from": "../node_modules/zod",
+        "to": "aegis/node_modules/zod"
+      },
+      {
+        "from": "../package.json",
+        "to": "aegis/package.json"
+      },
+      {
+        "from": "../aegis.example.json",
+        "to": "aegis/aegis.example.json"
+      },
+      {
+        "from": "../aegis.example.yaml",
+        "to": "aegis/aegis.example.yaml"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Development"
+    }
+  }
+}

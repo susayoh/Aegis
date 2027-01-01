@@ -36,7 +36,12 @@
     "test:integration": "vitest run test/integration",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\"",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:build": "npm run build && npm --prefix desktop run build",
+    "desktop:start": "npm run build && npm --prefix desktop run start",
+    "desktop:pack": "npm run build && npm --prefix desktop run pack",
+    "desktop:dist:win": "npm run build && npm --prefix desktop run dist:win"
   },
   "keywords": [
     "reverse-proxy",
