@@ -42,3 +42,74 @@ jobs:
 
       - name: Smoke-test CLI config validation
         run: node dist/cli.js validate --config aegis.example.json && node dist/cli.js validate --config aegis.example.yaml
+
+  pathfinder:
+    name: Pathfinder WAF Regression Suite
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Checkout Aegis
+        uses: actions/checkout@v4
+
+      - name: Checkout Pathfinder
+        uses: actions/checkout@v4
+        with:
+          repository: susayoh/Pathfinder
+          path: .pathfinder
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install and build Aegis
+        run: npm ci && npm run build
+
+      - name: Install and build Pathfinder
+        run: npm --prefix .pathfinder ci && npm --prefix .pathfinder run build
+
+      - name: Run Pathfinder against local Aegis
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run demo:upstream > /tmp/demo-upstream.log 2>&1 &
+          UPSTREAM_PID=$!
+          AEGIS_TRUST_PROXY=true node dist/cli.js start --config aegis.example.json > /tmp/aegis.log 2>&1 &
+          AEGIS_PID=$!
+          cleanup() {
+            kill "$AEGIS_PID" "$UPSTREAM_PID" 2>/dev/null || true
+            wait "$AEGIS_PID" "$UPSTREAM_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8080/_aegis/ready > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          curl -sf http://127.0.0.1:8080/_aegis/ready
+
+          node .pathfinder/dist/cli.js run \
+            --target http://127.0.0.1:8080 \
+            --corpus .pathfinder/corpus \
+            --use-xff \
+            --crawl \
+            --seed "/api/search?q=test" \
+            --seed "/api/items?id=1" \
+            --rps 0 \
+            --concurrency 8 \
+            --report-json reports/pathfinder.json \
+            --report-md reports/pathfinder.md \
+            --ci \
+            --min-block-rate 100 \
+            --max-false-positives 0
+
+      - name: Upload Pathfinder report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pathfinder-aegis-report
+          path: reports/
