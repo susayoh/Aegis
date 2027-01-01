@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+logs/
+*.log
+*.local.json
+*.local.yaml
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

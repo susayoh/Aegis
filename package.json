@@ -1,0 +1,67 @@
+{
+  "name": "@susayoh/aegis",
+  "version": "1.0.0",
+  "description": "Production-grade reverse proxy and web application firewall (WAF) in Node.js and TypeScript",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "aegis": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "aegis.example.json",
+    "aegis.example.yaml",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/cli.js start",
+    "dev": "tsx src/cli.ts start",
+    "validate": "node dist/cli.js validate",
+    "demo:upstream": "tsx scripts/demo-upstream.ts",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\""
+  },
+  "keywords": [
+    "reverse-proxy",
+    "waf",
+    "web-application-firewall",
+    "security",
+    "rate-limiting",
+    "typescript",
+    "nodejs"
+  ],
+  "author": "susayoh",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/susayoh/Aegis.git"
+  },
+  "dependencies": {
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@vitest/coverage-v8": "^3.0.7",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
