@@ -1,18 +1,15 @@
 # Aegis Desktop
 
-Native Electron desktop wrapper for **Aegis WAF & Reverse Proxy**.
+Native Electron desktop console for **Aegis WAF & Reverse Proxy** with its own Obsidian Precision dark UI (graphite surfaces, emerald shield status, rose-crimson threat accents, and tabular monospace telemetry).
 
-## Features
-- **One-click Start / Stop / Restart** of Aegis from the sidebar or system tray
-- **3 launch modes**:
-  - **Demo Mode**: spins up built-in dummy `web` and `api` backends alongside Aegis so you can test live traffic and WAF blocks right away
-  - **Quick Proxy**: point Aegis at any local/remote upstream URL (`http://127.0.0.1:3000`, etc.) with `enforce` or `monitor` mode
-  - **Config File**: browse and load any custom `aegis.json` / `aegis.yaml`
-- **Live Dashboard tab**: embeds Aegis's live `/_aegis/dashboard` with KPIs, blocks by rule, top offenders, recent blocks, live traffic, and one-click Unban
-- **Process Logs tab**: live stdout/stderr console from Aegis and demo upstreams with Copy/Clear
-- **Quick Actions**: **Fire Sample Traffic & Attacks**, **Hot-Reload Config**, **Open in Browser**, **Open Config File**, **Open Logs Folder**
-- **System Tray**: minimize-to-tray support, live status tooltip, quick start/stop/reload/quit
-- **Security**: `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, narrow `contextBridge` IPC, single-instance lock, and `ELECTRON_RUN_AS_NODE=1` so packaged builds run without a separate system Node install
+## Views
+- **Overview**: live Shield status, 5 KPI cards (Requests, Blocked Threats, Block Rate, Active Bans, p95 Latency), rolling 60-tick dual-series Allowed/Blocked SVG timeline chart, attack category breakdown, latency distribution, recent blocks, and top offending IPs with quick Ban/Unban.
+- **Live Traffic**: filterable request stream (`All` / `Allowed` / `Blocked` / `Rate Limited` / `Banned` / `Honeypot`) with instant search and click-to-inspect **Forensic Detail Drawer**.
+- **Threat Events**: searchable security event explorer with category dropdown, severity chips, payload excerpts, forensic drawer, and one-click Ban IP.
+- **IP Access & Bans**: manual ban form with duration presets, active bans table with live remaining time and escalation count, and one-click Unban.
+- **Routes & Rules**: live upstream health & latency cards (from `/_aegis/ready`), routing table, and active security rule toggles (from `/_aegis/api/config-summary`, exposing zero secrets).
+- **Console**: process log console with source/error filters, search, pause scroll, copy, and clear.
+- **Settings**: launch mode (**Demo Sandbox** / **Quick Reverse Proxy** / **Custom Config File**), listen port, WAF mode (`enforce` / `monitor`), upstream URL, optional Admin API key, auto-start, and minimize-to-tray.
 
 ## Usage
 
@@ -20,10 +17,10 @@ From the repository root:
 
 ```bash
 npm run desktop:install   # one-time install inside desktop/
-npm run desktop:start     # build Aegis + desktop wrapper and launch window
+npm run desktop:start     # build Aegis + desktop console and launch
 ```
 
-Or package a standalone executable:
+Package standalone executables:
 
 ```bash
 npm run desktop:pack      # unpacked directory in desktop/release/

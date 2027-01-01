@@ -2,265 +2,467 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src http://127.0.0.1:* http://localhost:*; img-src 'self' data:;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:;">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aegis WAF</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Top Editorial Darkroom Bar (XscalaR style) -->
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="wordmark">Aegis</span>
-        <span id="modePill" class="chip chip-muted">Reverse Proxy · WAF</span>
-        <span id="enginePill" class="chip chip-status-stopped">
-          <span id="statusDot" class="status-dot"></span>
-          <span id="statusLabel">Stopped</span>
-        </span>
+  <div class="app">
+    <!-- Primary Obsidian Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M12 2.2 20 5.8v5.9c0 5-3.4 8.7-8 10.1-4.6-1.4-8-5.1-8-10.1V5.8L12 2.2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M12 7.2 15.6 15.5h-2l-1.6-3.9-1.6 3.9h-2L12 7.2Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Aegis</div>
+          <div class="brand-sub">Reverse Proxy &amp; WAF</div>
+        </div>
       </div>
-      <div class="topbar-right">
-        <span id="topCounters" class="counters-mono">0 blocked · 0 req</span>
-        <button id="sampleBtn" class="tb-btn" type="button" disabled>Sample Traffic</button>
-        <button id="reloadBtn" class="tb-btn" type="button" disabled>Reload</button>
-        <button id="primaryToggleBtn" class="tb-btn btn-primary-glow" type="button">Start Aegis</button>
-        <button id="settingsBtn" class="tb-btn" type="button">Settings</button>
-      </div>
-    </header>
 
-    <!-- 3-Column Studio Body -->
-    <div class="studio-body">
-      <!-- Left Rail: Events & Bans (mirrors XscalaR Queue / Recent) -->
-      <aside class="left-rail">
-        <div class="rail-tabs">
-          <button class="rail-tab active" data-rail="events" type="button">
-            EVENTS (<span id="eventsCount">0</span>)
-          </button>
-          <button class="rail-tab" data-rail="bans" type="button">
-            BANS (<span id="bansCount">0</span>)
+      <div id="shieldCard" class="shield-card state-stopped">
+        <div class="shield-top">
+          <span class="pulse-dot"></span>
+          <span id="shieldTitle" class="shield-title">Protection Off</span>
+        </div>
+        <div id="shieldSub" class="shield-sub">Engine stopped</div>
+        <div class="shield-actions">
+          <button id="shieldToggleBtn" class="btn btn-emerald flex-1" type="button">Start Shield</button>
+          <button id="restartBtn" class="btn btn-icon" type="button" title="Restart Aegis" disabled>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
           </button>
         </div>
-        <div class="rail-subbar">
-          <span id="railHint" class="rail-hint">Live security events</span>
-          <button id="refreshOverviewBtn" class="link-muted" type="button">refresh</button>
-        </div>
-        <div id="railEvents" class="rail-list">
-          <div class="rail-empty">Start Aegis to stream blocked requests and security events.</div>
-        </div>
-        <div id="railBans" class="rail-list" hidden>
-          <div class="rail-empty">No active IP bans.</div>
-        </div>
-      </aside>
+      </div>
 
-      <!-- Center Workspace + Bottom Docked Engine Log -->
-      <section class="center-col">
-        <div class="canvas-toolbar">
-          <div class="canvas-tb-left">
-            <span class="tb-eyebrow">VIEW</span>
-            <div class="seg-group">
-              <button class="seg-btn active" data-view="dashboard" type="button">Dashboard</button>
-              <button class="seg-btn" data-view="traffic" type="button">Traffic</button>
-            </div>
-            <span class="tb-divider"></span>
-            <span id="latencyReadout" class="tb-mono-info">p50 - · p95 - · p99 -</span>
-          </div>
-          <div class="canvas-tb-right">
-            <span id="toast" class="toast-inline"></span>
-            <button id="browserBtn" class="tb-btn compact" type="button" disabled>Browser</button>
-            <button id="openLogsBtn" class="tb-btn compact" type="button">Explorer</button>
-          </div>
-        </div>
+      <nav class="nav" aria-label="Primary">
+        <div class="nav-group-label">MONITOR</div>
+        <button class="nav-item active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="traffic" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <span>Live Traffic</span>
+          <span id="navTrafficCount" class="nav-pill">0</span>
+        </button>
+        <button class="nav-item" data-view="threats" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2 20 6v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6l8-4Z"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15.5" r=".6" fill="currentColor"/></svg>
+          <span>Threat Events</span>
+          <span id="navThreatsCount" class="nav-pill pill-rose">0</span>
+        </button>
+        <button class="nav-item" data-view="bans" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>
+          <span>IP Access &amp; Bans</span>
+          <span id="navBansCount" class="nav-pill">0</span>
+        </button>
 
-        <div class="studio-canvas">
-          <!-- Stopped / Error Empty State -->
-          <div id="emptyState" class="empty-state">
-            <div class="empty-card studio-card">
-              <div class="empty-emblem">A</div>
-              <h1 class="font-serif-editorial">Aegis is standing by</h1>
-              <p>Start in <strong>Demo Mode</strong> to spin up built-in web &amp; API backends and inspect live WAF protection immediately, or point <strong>Quick Proxy</strong> at your own app in the right panel.</p>
-              <div class="empty-actions">
-                <button id="emptyStartBtn" class="tb-btn btn-primary-glow lg" type="button">Start Aegis</button>
-                <button id="emptySettingsBtn" class="tb-btn lg" type="button">Open Settings</button>
+        <div class="nav-group-label mt-12">CONTROL</div>
+        <button class="nav-item" data-view="routes" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6h7M6 8.5V16a2 2 0 0 0 2 2h7.5"/></svg>
+          <span>Routes &amp; Rules</span>
+        </button>
+        <button class="nav-item" data-view="console" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Console</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="browserBtn" class="foot-btn" type="button" disabled>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Web UI</span>
+        </button>
+        <button id="openLogsBtn" class="foot-btn" type="button">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Logs</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="viewTitle" class="view-title">Overview</h1>
+          <span id="modeBadge" class="chip chip-muted">DEMO</span>
+          <span id="wafBadge" class="chip chip-emerald">ENFORCE</span>
+        </div>
+        <div class="topbar-right">
+          <span id="toast" class="toast-inline"></span>
+          <span id="rateChip" class="chip chip-mono">0.0 req/s</span>
+          <button id="sampleBtn" class="btn btn-sm" type="button" disabled>Run Attack Simulation</button>
+          <button id="reloadBtn" class="btn btn-sm" type="button" disabled>Reload Config</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="view active">
+          <!-- Offline hero banner -->
+          <div id="stoppedHero" class="hero-offline">
+            <div class="hero-glow"></div>
+            <div class="hero-body">
+              <div class="hero-badge">STANDBY</div>
+              <h2>Edge protection is currently offline</h2>
+              <p>Start Aegis to proxy incoming traffic, inspect requests across 11 WAF defense layers, enforce token-bucket rate limits, and monitor live threats in real time.</p>
+              <div class="hero-actions">
+                <button id="heroStartBtn" class="btn btn-emerald btn-lg" type="button">Start Shield</button>
+                <button id="heroSettingsBtn" class="btn btn-lg" type="button">Configure Upstream</button>
               </div>
-              <div id="errorBox" class="error-box" hidden></div>
+              <div id="heroError" class="inline-error" hidden></div>
             </div>
           </div>
 
-          <!-- Embedded Live Aegis Dashboard -->
-          <iframe id="dashboardFrame" class="dashboard-frame" title="Aegis Live Dashboard" hidden></iframe>
+          <div id="overviewLive" hidden>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-head"><span>Total Requests</span><span class="dot-emerald"></span></div>
+                <div id="kpiRequests" class="kpi-val">0</div>
+                <div id="kpiConn" class="kpi-sub">active 0 · ws 0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-head"><span>Blocked Threats</span><span class="dot-rose"></span></div>
+                <div id="kpiBlocks" class="kpi-val text-rose">0</div>
+                <div id="kpiBlockBreak" class="kpi-sub">rl 0 · hp 0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-head"><span>Block Rate</span><span class="dot-amber"></span></div>
+                <div id="kpiBlockRate" class="kpi-val">0.0%</div>
+                <div id="kpiStatusSplit" class="kpi-sub">2xx 0 · 4xx 0 · 5xx 0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-head"><span>Active IP Bans</span><span class="dot-rose"></span></div>
+                <div id="kpiBans" class="kpi-val">0</div>
+                <div id="kpiBanHits" class="kpi-sub">ban hits 0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-head"><span>Latency p95</span><span class="dot-sky"></span></div>
+                <div id="kpiP95" class="kpi-val">0ms</div>
+                <div id="kpiLatSub" class="kpi-sub">p50 0 · p99 0 · avg 0</div>
+              </div>
+            </div>
 
-          <!-- Compact Live Traffic View -->
-          <div id="trafficView" class="traffic-view" hidden>
-            <table class="traffic-table">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>IP</th>
-                  <th>Method</th>
-                  <th>Path</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                  <th>Latency</th>
-                  <th>Route</th>
-                </tr>
-              </thead>
-              <tbody id="trafficTableBody">
-                <tr><td colspan="8" class="td-empty">No traffic yet.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+            <!-- Live Dual-Series SVG Timeline Chart -->
+            <div class="panel chart-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-title">Live Traffic &amp; Interceptions</span>
+                  <span class="panel-sub">Rolling window (last 60 ticks)</span>
+                </div>
+                <div class="chart-legend">
+                  <span class="legend-item"><i class="lg-swatch sw-emerald"></i>Allowed</span>
+                  <span class="legend-item"><i class="lg-swatch sw-rose"></i>Blocked</span>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <svg id="trafficChart" viewBox="0 0 900 180" preserveAspectRatio="none" aria-label="Traffic timeline"></svg>
+                <div id="chartEmpty" class="chart-empty">Waiting for traffic samples…</div>
+              </div>
+            </div>
 
-        <!-- Bottom Docked Engine Log (mirrors XscalaR ENGINE LOG) -->
-        <div class="engine-log-dock">
-          <div class="engine-log-header">
-            <span class="engine-log-title">ENGINE LOG</span>
-            <div class="engine-log-actions">
-              <button id="copyLogsBtn" class="link-muted" type="button">copy</button>
-              <button id="clearLogsBtn" class="link-muted" type="button">clear</button>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">Attack Categories</span>
+                  <span class="panel-sub" id="catTotalLabel">0 events</span>
+                </div>
+                <div id="categoryBars" class="bars-list"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">Latency Distribution</span>
+                  <span class="panel-sub" id="uptimeLabel">uptime 0s</span>
+                </div>
+                <div id="latencyBars" class="bars-list"></div>
+                <div class="lat-strip">
+                  <div><small>MIN</small><span id="latMin">0ms</span></div>
+                  <div><small>P50</small><span id="latP50">0ms</span></div>
+                  <div><small>P95</small><span id="latP95">0ms</span></div>
+                  <div><small>P99</small><span id="latP99">0ms</span></div>
+                  <div><small>MAX</small><span id="latMax">0ms</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">Recent Blocks</span>
+                  <button class="link-btn" data-jump="threats" type="button">View all →</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Time</th><th>Rule</th><th>IP</th><th>Path</th></tr></thead>
+                    <tbody id="ovRecentBlocks"><tr><td colspan="4" class="empty-cell">No threats blocked yet.</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">Top Offending IPs</span>
+                  <button class="link-btn" data-jump="bans" type="button">Manage bans →</button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>IP Address</th><th>Blocks</th><th>Last Rule</th><th>Action</th></tr></thead>
+                    <tbody id="ovTopOffenders"><tr><td colspan="4" class="empty-cell">No offenders recorded yet.</td></tr></tbody>
+                  </table>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="logViewer" class="engine-log-body"></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Right Panel: Quick Controls (mirrors XscalaR QUICK PRESET) -->
-      <aside class="right-rail">
-        <div class="rr-header">
-          <span class="rr-eyebrow">QUICK CONTROLS</span>
-          <button id="allSettingsLink" class="link-muted" type="button">All settings →</button>
-        </div>
-
-        <div class="rr-section">
-          <div class="rr-label">ENGINE</div>
-          <div id="engineMeta" class="rr-mono-meta">aegis-cli · stopped</div>
-          <div class="rr-btn-pair">
-            <button id="startBtn" class="tb-btn full-center" type="button">Start</button>
-            <button id="stopBtn" class="tb-btn full-center" type="button" disabled>Stop</button>
+        <!-- VIEW: LIVE TRAFFIC -->
+        <section id="view-traffic" class="view">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="trafficFilters">
+              <button class="fp active" data-tfilter="all" type="button">All</button>
+              <button class="fp" data-tfilter="allow" type="button">Allowed</button>
+              <button class="fp" data-tfilter="block" type="button">Blocked</button>
+              <button class="fp" data-tfilter="rate_limit" type="button">Rate Limited</button>
+              <button class="fp" data-tfilter="ban" type="button">Banned</button>
+              <button class="fp" data-tfilter="honeypot" type="button">Honeypot</button>
+            </div>
+            <input id="trafficSearch" class="input search-input" type="search" placeholder="Filter by IP, path, method, rule…">
           </div>
-          <button id="restartBtn" class="tb-btn full-center mt-6" type="button" disabled>Restart Proxy</button>
-        </div>
-
-        <div class="rr-section">
-          <div class="rr-label">LAUNCH MODE</div>
-          <div class="seg-grid-3">
-            <button class="seg-opt" data-mode="demo" type="button">Demo</button>
-            <button class="seg-opt" data-mode="quick" type="button">Quick</button>
-            <button class="seg-opt" data-mode="file" type="button">File</button>
-          </div>
-        </div>
-
-        <div class="rr-section">
-          <div class="rr-label">WAF MODE</div>
-          <div class="seg-grid-2">
-            <button class="seg-opt" data-waf="enforce" type="button">Enforce</button>
-            <button class="seg-opt" data-waf="monitor" type="button">Monitor</button>
-          </div>
-        </div>
-
-        <div class="rr-section" id="rrUpstreamWrap">
-          <div class="rr-label">UPSTREAM URL</div>
-          <input id="rrUpstreamInput" class="studio-input" type="url" placeholder="http://127.0.0.1:3000">
-        </div>
-
-        <div class="rr-section">
-          <div class="rr-label">LISTEN PORT</div>
-          <input id="rrPortInput" class="studio-input font-mono" type="number" min="1" max="65535" value="8080">
-        </div>
-
-        <div class="rr-section">
-          <div class="rr-label">CONFIG</div>
-          <div id="rrConfigPath" class="rr-mono-meta truncate">managed config</div>
-          <div class="rr-btn-pair">
-            <button id="openCfgBtn" class="tb-btn full-center" type="button">Open…</button>
-            <button id="rrBrowseBtn" class="tb-btn full-center" type="button">Browse</button>
-          </div>
-        </div>
-      </aside>
-    </div>
-  </div>
-
-  <!-- Settings Modal (XscalaR SettingsModal style) -->
-  <div id="settingsModal" class="modal-backdrop" hidden>
-    <div class="modal-dialog modal-enter" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
-      <div class="modal-header">
-        <div>
-          <h2 id="settingsHeading" class="font-serif-editorial modal-title">Settings</h2>
-          <p class="modal-sub">Persisted automatically to application userData</p>
-        </div>
-        <div class="modal-header-right">
-          <span class="chip chip-sage">Auto-saved</span>
-          <button id="closeSettingsBtn" class="tb-btn" type="button">Done (Esc)</button>
-        </div>
-      </div>
-
-      <div class="modal-body">
-        <div class="settings-card">
-          <div class="settings-card-head">
-            <span class="rr-eyebrow">LAUNCH &amp; UPSTREAM</span>
-            <span id="modalStateBadge" class="chip chip-status-stopped">Stopped</span>
-          </div>
-          <div class="field">
-            <label class="label" for="upstreamUrl">Upstream URL (Quick Proxy mode)</label>
-            <input id="upstreamUrl" class="studio-input" type="url" placeholder="http://127.0.0.1:3000">
-          </div>
-          <div class="field mt-10">
-            <label class="label" for="configPath">Custom Config File (.json / .yaml)</label>
-            <div class="file-row">
-              <input id="configPath" class="studio-input font-mono" type="text" placeholder="C:\path\to\aegis.json">
-              <button id="browseBtn" class="tb-btn" type="button">Browse…</button>
+          <div class="panel flex-panel">
+            <div class="table-wrap full-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Method</th><th>Path</th><th>Client IP</th><th>Status</th><th>Action</th><th>Latency</th><th>Route</th></tr>
+                </thead>
+                <tbody id="trafficBody"><tr><td colspan="8" class="empty-cell">No traffic captured yet.</td></tr></tbody>
+              </table>
             </div>
           </div>
-          <div class="grid-2 mt-10">
-            <div class="field">
-              <label class="label" for="demoWebPort">Demo Web Port</label>
-              <input id="demoWebPort" class="studio-input font-mono" type="number" min="1" max="65535" value="13000">
-            </div>
-            <div class="field">
-              <label class="label" for="demoApiPort">Demo API Port</label>
-              <input id="demoApiPort" class="studio-input font-mono" type="number" min="1" max="65535" value="13001">
-            </div>
-          </div>
-        </div>
+        </section>
 
-        <div class="settings-card">
-          <div class="settings-card-head">
-            <span class="rr-eyebrow">SECURITY &amp; ACCESS</span>
+        <!-- VIEW: THREAT EVENTS -->
+        <section id="view-threats" class="view">
+          <div class="toolbar-row">
+            <select id="threatCategoryFilter" class="select-input">
+              <option value="all">All categories</option>
+              <option value="sqli">SQL Injection</option>
+              <option value="xss">XSS</option>
+              <option value="path_traversal">Path Traversal</option>
+              <option value="command_injection">Command Injection</option>
+              <option value="ssrf">SSRF</option>
+              <option value="header_injection">Header / Smuggling</option>
+              <option value="bot_scanner">Bot / Scanner</option>
+              <option value="honeypot">Honeypot</option>
+              <option value="rate_limit">Rate Limit</option>
+              <option value="malformed_encoding">Malformed Encoding</option>
+              <option value="null_bytes">Null Bytes</option>
+              <option value="request_limits">Request Limits</option>
+              <option value="ban">Bans</option>
+            </select>
+            <input id="threatSearch" class="input search-input" type="search" placeholder="Search rule, IP, path, payload excerpt…">
           </div>
-          <div class="grid-2">
-            <div class="field">
-              <label class="label" for="securityMode">WAF Mode</label>
-              <select id="securityMode" class="studio-select">
-                <option value="enforce">Enforce (block attacks)</option>
-                <option value="monitor">Monitor (log only)</option>
+          <div class="panel flex-panel">
+            <div class="table-wrap full-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Severity</th><th>Rule ID</th><th>Client IP</th><th>Target</th><th>Path</th><th>Payload Excerpt</th><th></th></tr>
+                </thead>
+                <tbody id="threatsBody"><tr><td colspan="8" class="empty-cell">No threat events yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: IP ACCESS & BANS -->
+        <section id="view-bans" class="view">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Ban an IP Address</span>
+              <span class="panel-sub">Takes effect immediately across HTTP &amp; WebSockets</span>
+            </div>
+            <form id="banForm" class="ban-form">
+              <input id="banIpInput" class="input mono" type="text" placeholder="e.g. 203.0.113.42" required>
+              <select id="banDurationSelect" class="select-input">
+                <option value="300">5 minutes</option>
+                <option value="1800">30 minutes</option>
+                <option value="3600" selected>1 hour</option>
+                <option value="86400">24 hours</option>
+                <option value="60">1 minute</option>
               </select>
+              <input id="banReasonInput" class="input flex-1" type="text" placeholder="Reason" value="Manual admin ban">
+              <button class="btn btn-rose" type="submit">Ban IP</button>
+            </form>
+          </div>
+          <div class="panel flex-panel mt-12">
+            <div class="panel-head">
+              <span class="panel-title">Active Bans</span>
+              <span id="bansSummary" class="panel-sub">0 active</span>
             </div>
-            <div class="field">
-              <label class="label" for="listenPort">Listen Port</label>
-              <input id="listenPort" class="studio-input font-mono" type="number" min="1" max="65535" value="8080">
+            <div class="table-wrap full-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>IP Address</th><th>Source</th><th>Reason</th><th>Rule Trigger</th><th>Remaining</th><th>Ban #</th><th></th></tr>
+                </thead>
+                <tbody id="bansBody"><tr><td colspan="7" class="empty-cell">No active bans.</td></tr></tbody>
+              </table>
             </div>
           </div>
-          <div class="field mt-10">
-            <label class="label" for="adminApiKey">Admin API Key (optional)</label>
-            <input id="adminApiKey" class="studio-input font-mono" type="password" placeholder="Leave blank for open local dashboard">
-          </div>
-          <div class="checks mt-12">
-            <label class="check"><input id="autoStart" type="checkbox"> Auto-start Aegis when desktop app opens</label>
-            <label class="check"><input id="minimizeToTray" type="checkbox"> Keep running in system tray when window closes</label>
-          </div>
-        </div>
-      </div>
+        </section>
 
-      <div class="modal-footer">
-        <span class="modal-foot-hint">Changes apply on next start or click Apply &amp; Restart</span>
-        <div class="rr-btn-pair">
-          <button id="saveSettingsBtn" class="tb-btn" type="button">Save</button>
-          <button id="saveAndRestartBtn" class="tb-btn btn-primary-glow" type="button">Apply &amp; Restart</button>
-        </div>
-      </div>
+        <!-- VIEW: ROUTES & RULES -->
+        <section id="view-routes" class="view">
+          <div class="toolbar-row">
+            <div id="cfgStatusLine" class="mono-muted">Start Aegis to inspect live routes, upstreams, and active rules.</div>
+            <div class="btn-group">
+              <button id="routesOpenCfgBtn" class="btn btn-sm" type="button">Open Config File</button>
+              <button id="routesReloadBtn" class="btn btn-sm" type="button" disabled>Hot-Reload</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Upstreams &amp; Health</span>
+              <span class="panel-sub">Pooled keep-alive agents</span>
+            </div>
+            <div id="upstreamsGrid" class="upstreams-grid">
+              <div class="empty-note">Not running.</div>
+            </div>
+          </div>
+          <div class="grid-2 mt-12">
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">Routing Table</span><span class="panel-sub">Longest-prefix match</span></div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Route</th><th>Prefix</th><th>Upstream</th><th>Tier</th><th>Flags</th></tr></thead>
+                  <tbody id="routesBody"><tr><td colspan="5" class="empty-cell">No routes loaded.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><span class="panel-title">Security Rules &amp; Policies</span><span class="panel-sub" id="rulesModeLabel">-</span></div>
+              <div id="rulesMatrix" class="rules-matrix">
+                <div class="empty-note">Not running.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CONSOLE -->
+        <section id="view-console" class="view">
+          <div class="toolbar-row">
+            <div class="filter-pills" id="logFilters">
+              <button class="fp active" data-lfilter="all" type="button">All</button>
+              <button class="fp" data-lfilter="aegis" type="button">Aegis</button>
+              <button class="fp" data-lfilter="demo" type="button">Demo</button>
+              <button class="fp" data-lfilter="desktop" type="button">Desktop</button>
+              <button class="fp" data-lfilter="stderr" type="button">Errors</button>
+            </div>
+            <div class="btn-group">
+              <input id="logSearch" class="input search-input" type="search" placeholder="Filter logs…">
+              <button id="pauseLogBtn" class="btn btn-sm" type="button">Pause Scroll</button>
+              <button id="copyLogsBtn" class="btn btn-sm" type="button">Copy</button>
+              <button id="clearLogsBtn" class="btn btn-sm" type="button">Clear</button>
+            </div>
+          </div>
+          <div id="consoleOutput" class="console-output"></div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view">
+          <form id="settingsForm" class="settings-wrap">
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">Deployment Mode</span>
+                <span class="panel-sub">Choose how Aegis launches</span>
+              </div>
+              <div class="mode-grid">
+                <label class="mode-tile">
+                  <input type="radio" name="configMode" value="demo">
+                  <div><strong>Demo Sandbox</strong><small>Runs built-in web &amp; API test backends with simulated attack support</small></div>
+                </label>
+                <label class="mode-tile">
+                  <input type="radio" name="configMode" value="quick">
+                  <div><strong>Quick Reverse Proxy</strong><small>Put Aegis directly in front of one local or remote app URL</small></div>
+                </label>
+                <label class="mode-tile">
+                  <input type="radio" name="configMode" value="file">
+                  <div><strong>Custom Config File</strong><small>Load a full multi-upstream aegis.json or aegis.yaml</small></div>
+                </label>
+              </div>
+            </div>
+
+            <div class="panel mt-12">
+              <div class="panel-head"><span class="panel-title">Proxy &amp; Upstream</span></div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="listenPort">Listen Port</label>
+                  <input id="listenPort" class="input mono" type="number" min="1" max="65535" value="8080">
+                </div>
+                <div class="field">
+                  <label for="securityMode">WAF Mode</label>
+                  <select id="securityMode" class="select-input full-w">
+                    <option value="enforce">Enforce (block threats)</option>
+                    <option value="monitor">Monitor (log only, zero blocks)</option>
+                  </select>
+                </div>
+                <div class="field span-2" id="quickUpstreamField">
+                  <label for="upstreamUrl">Target Upstream URL</label>
+                  <input id="upstreamUrl" class="input mono" type="url" placeholder="http://127.0.0.1:3000">
+                </div>
+                <div class="field span-2" id="customFileField" hidden>
+                  <label for="configPath">Config File Path (.json / .yaml)</label>
+                  <div class="file-row">
+                    <input id="configPath" class="input mono flex-1" type="text" placeholder="C:\path\to\aegis.json">
+                    <button id="browseBtn" class="btn" type="button">Browse…</button>
+                  </div>
+                </div>
+                <div class="field" id="demoWebField">
+                  <label for="demoWebPort">Demo Web Port</label>
+                  <input id="demoWebPort" class="input mono" type="number" min="1" max="65535" value="13000">
+                </div>
+                <div class="field" id="demoApiField">
+                  <label for="demoApiPort">Demo API Port</label>
+                  <input id="demoApiPort" class="input mono" type="number" min="1" max="65535" value="13001">
+                </div>
+              </div>
+            </div>
+
+            <div class="panel mt-12">
+              <div class="panel-head"><span class="panel-title">Admin Auth &amp; Desktop Behavior</span></div>
+              <div class="field">
+                <label for="adminApiKey">Admin API Key (optional)</label>
+                <input id="adminApiKey" class="input mono" type="password" placeholder="Leave blank for open local admin API">
+              </div>
+              <div class="checks mt-12">
+                <label class="check"><input id="autoStart" type="checkbox"><span>Auto-start Aegis shield on launch</span></label>
+                <label class="check"><input id="minimizeToTray" type="checkbox"><span>Minimize to system tray when closing window (right-click tray icon to quit)</span></label>
+              </div>
+            </div>
+
+            <div class="settings-actions">
+              <button class="btn" type="submit">Save Settings</button>
+              <button id="saveRestartBtn" class="btn btn-emerald" type="button">Save &amp; Start / Restart</button>
+            </div>
+          </form>
+        </section>
+      </main>
     </div>
-  </div>
 
+    <!-- Forensic Detail Drawer (opens on clicking any traffic/threat row) -->
+    <aside id="inspectorDrawer" class="drawer" hidden>
+      <div class="drawer-head">
+        <span id="drawerTitle" class="drawer-title">Request Details</span>
+        <button id="closeDrawerBtn" class="btn btn-icon" type="button" title="Close">✕</button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+      <div id="drawerFoot" class="drawer-foot"></div>
+    </aside>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

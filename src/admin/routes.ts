@@ -340,6 +340,74 @@ export async function handleAdminRequest(
     return true;
   }
 
+  if (subPath === '/api/config-summary' && method === 'GET') {
+    // Strictly non-secret operational summary for the Routes & Rules view.
+    sendJson(
+      res,
+      200,
+      {
+        status: deps.configManager.getStatus(),
+        mode: cfg.security.mode,
+        server: {
+          host: cfg.server.host,
+          port: cfg.server.port,
+          tlsEnabled: cfg.server.tls.enabled,
+          trustProxy: cfg.server.trustProxy,
+          proxyName: cfg.server.proxyName,
+        },
+        upstreams: Object.entries(cfg.upstreams).map(([name, u]) => ({
+          name,
+          url: u.url,
+          keepAlive: u.keepAlive,
+          maxSockets: u.maxSockets,
+          timeoutMs: u.timeoutMs,
+          healthPath: u.healthPath ?? null,
+        })),
+        routes: cfg.routes.map((r) => ({
+          name: r.name,
+          pathPrefix: r.pathPrefix,
+          upstream: r.upstream,
+          stripPrefix: r.stripPrefix,
+          websocket: r.websocket,
+          inspectBody: r.inspectBody,
+          isAuthRoute: r.isAuthRoute,
+          rateLimitTier: r.rateLimitTier ?? (r.isAuthRoute ? 'auth' : 'default'),
+          requireAdminAuth: r.requireAdminAuth,
+          disabledRules: r.disabledRules,
+        })),
+        rules: cfg.security.rules,
+        customRules: cfg.security.customRules.map((c) => ({
+          id: c.id,
+          description: c.description,
+          category: c.category,
+          severity: c.severity,
+          target: c.target,
+          action: c.action,
+        })),
+        rateLimit: {
+          enabled: cfg.security.rateLimit.enabled,
+          tiers: cfg.security.rateLimit.tiers,
+        },
+        bans: {
+          enabled: cfg.security.bans.enabled,
+          violationThreshold: cfg.security.bans.violationThreshold,
+          violationWindowMs: cfg.security.bans.violationWindowMs,
+          durationsSec: cfg.security.bans.durationsSec,
+          honeypotInstantBan: cfg.security.bans.honeypotInstantBan,
+        },
+        cors: {
+          enabled: cfg.security.cors.enabled,
+          allowedOrigins: cfg.security.cors.allowedOrigins,
+          allowCredentials: cfg.security.cors.allowCredentials,
+        },
+        adminAuthEnabled: cfg.admin.auth.enabled,
+      },
+      deps,
+      isHttps,
+    );
+    return true;
+  }
+
   if (subPath === '/api/reload' && method === 'POST') {
     const statusBefore = deps.configManager.getStatus();
     if (!statusBefore.filePath) {

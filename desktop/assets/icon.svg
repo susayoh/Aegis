@@ -1,17 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#e28363"/>
-      <stop offset="55%" stop-color="#d97757"/>
-      <stop offset="100%" stop-color="#d4a853"/>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#131924"/>
+      <stop offset="100%" stop-color="#090c12"/>
     </linearGradient>
-    <linearGradient id="inner" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#1d1b18"/>
-      <stop offset="100%" stop-color="#12110f"/>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="innerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#141c28"/>
+      <stop offset="100%" stop-color="#0b0f17"/>
     </linearGradient>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="#141311" stroke="#2d2a25" stroke-width="4"/>
-  <path d="M128 30 L210 62 L210 128 C210 179 175 212 128 228 C81 212 46 179 46 128 L46 62 Z" fill="url(#bg)"/>
-  <path d="M128 46 L194 72 L194 127 C194 169 166 197 128 211 C90 197 62 169 62 127 L62 72 Z" fill="url(#inner)"/>
-  <path d="M128 74 L162 174 L145 174 L138 151 L118 151 L111 174 L94 174 Z M128 102 L122 135 L134 135 Z" fill="#eceae4"/>
+  <rect x="8" y="8" width="240" height="240" rx="54" fill="url(#bgGrad)" stroke="#1f2937" stroke-width="4"/>
+  <!-- Precision chamfered hex shield -->
+  <path d="M128 34 L204 68 L204 134 L128 220 L52 134 L52 68 Z" fill="url(#shieldGrad)"/>
+  <path d="M128 50 L190 78 L190 130 L128 200 L66 130 L66 78 Z" fill="url(#innerGrad)"/>
+  <!-- Precision etched geometric chevron A -->
+  <path d="M128 76 L166 160 L147 160 L128 116 L109 160 L90 160 Z" fill="url(#shieldGrad)"/>
+  <polygon points="128,136 141,158 115,158" fill="#e2e8f0"/>
 </svg>

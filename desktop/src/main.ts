@@ -117,11 +117,11 @@ function createWindow(): void {
   const icon = fs.existsSync(iconPath) ? nativeImage.createFromPath(iconPath) : undefined;
 
   mainWindow = new BrowserWindow({
-    width: 1360,
-    height: 860,
-    minWidth: 960,
-    minHeight: 620,
-    backgroundColor: '#181714',
+    width: 1400,
+    height: 880,
+    minWidth: 1024,
+    minHeight: 640,
+    backgroundColor: '#090b0f',
     title: 'Aegis WAF',
     icon,
     autoHideMenuBar: true,
@@ -204,6 +204,11 @@ function registerIpcHandlers(): void {
   ipcMain.handle('aegis:reload-config', () => processManager.reloadConfig());
   ipcMain.handle('aegis:fire-sample-traffic', () => processManager.fireSampleTraffic());
   ipcMain.handle('aegis:get-overview', () => processManager.getOverview());
+  ipcMain.handle('aegis:get-ready', () => processManager.getReady());
+  ipcMain.handle('aegis:get-config-summary', () => processManager.getConfigSummary());
+  ipcMain.handle('aegis:ban-ip', (_event, ip: string, durationSec: number, reason: string) =>
+    processManager.banIp(String(ip || ''), Number(durationSec) || 300, String(reason || 'Manual admin ban')),
+  );
   ipcMain.handle('aegis:unban-ip', (_event, ip: string) => processManager.unbanIp(String(ip || '')));
 
   ipcMain.handle('aegis:pick-config-file', async () => {

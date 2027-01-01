@@ -243,6 +243,21 @@ describe('Aegis core reverse proxy integration', () => {
       headers: { 'X-API-Key': 'integration-admin-key' },
     });
     expect(secretAuth.statusCode).toBe(200);
+
+    const summaryUnauth = await httpRequest({ url: `${proxyUrl}/_aegis/api/config-summary` });
+    expect(summaryUnauth.statusCode).toBe(401);
+
+    const summaryAuth = await httpRequest({
+      url: `${proxyUrl}/_aegis/api/config-summary`,
+      headers: { 'X-API-Key': 'integration-admin-key' },
+    });
+    expect(summaryAuth.statusCode).toBe(200);
+    expect(summaryAuth.body).not.toContain('integration-admin-key');
+    expect(summaryAuth.body).not.toContain('ops-password');
+    const summaryJson = JSON.parse(summaryAuth.body);
+    expect(summaryJson.routes.length).toBeGreaterThanOrEqual(4);
+    expect(summaryJson.upstreams.length).toBe(2);
+    expect(summaryJson.rules.sqli).toBe(true);
   });
 
   it('hot-reloads config changes via Admin API without restart', async () => {

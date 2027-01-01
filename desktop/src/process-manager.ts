@@ -356,6 +356,18 @@ export class AegisProcessManager extends EventEmitter {
   }
 
   public async getOverview(): Promise<unknown | null> {
+    return this.adminGet('/api/overview');
+  }
+
+  public async getReady(): Promise<unknown | null> {
+    return this.adminGet('/ready');
+  }
+
+  public async getConfigSummary(): Promise<unknown | null> {
+    return this.adminGet('/api/config-summary');
+  }
+
+  private async adminGet(subPath: string): Promise<unknown | null> {
     if (this.state !== 'running' || !this.activeBaseUrl || !this.activeSettings) {
       return null;
     }
@@ -365,15 +377,60 @@ export class AegisProcessManager extends EventEmitter {
     }
     try {
       const res = await httpRequestJson(
-        `${this.activeBaseUrl}${this.activeSettings.adminPrefix}/api/overview`,
+        `${this.activeBaseUrl}${this.activeSettings.adminPrefix}${subPath}`,
         'GET',
         headers,
         1500,
       );
-      if (res.status !== 200) return null;
+      if (res.status < 200 || res.status >= 504) return null;
       return JSON.parse(res.body) as unknown;
     } catch {
       return null;
+    }
+  }
+
+  public async banIp(ip: string, durationSec: number, reason: string): Promise<{ ok: boolean; message: string }> {
+    if (this.state !== 'running' || !this.activeBaseUrl || !this.activeSettings) {
+      return { ok: false, message: 'Aegis is not running.' };
+    }
+    const payload = JSON.stringify({ ip, durationSec, reason });
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Content-Length': String(Buffer.byteLength(payload)),
+    };
+    if (this.activeSettings.adminApiKey) {
+      headers['X-API-Key'] = this.activeSettings.adminApiKey;
+    }
+    try {
+      const parsed = new URL(`${this.activeBaseUrl}${this.activeSettings.adminPrefix}/api/bans`);
+      const res = await new Promise<{ status: number; body: string }>((resolve, reject) => {
+        const req = http.request(
+          {
+            hostname: parsed.hostname,
+            port: parsed.port || 80,
+            path: parsed.pathname,
+            method: 'POST',
+            headers,
+            timeout: 2000,
+          },
+          (resp) => {
+            const chunks: Buffer[] = [];
+            resp.on('data', (c: Buffer) => chunks.push(c));
+            resp.on('end', () => resolve({ status: resp.statusCode ?? 0, body: Buffer.concat(chunks).toString('utf8') }));
+          },
+        );
+        req.on('timeout', () => req.destroy(new Error('Request timed out')));
+        req.on('error', reject);
+        req.write(payload);
+        req.end();
+      });
+      if (res.status === 201 || res.status === 200) {
+        this.pushLog('desktop', 'info', `Banned IP ${ip} for ${durationSec}s (${reason})`);
+        return { ok: true, message: `Banned ${ip} (${durationSec}s)` };
+      }
+      return { ok: false, message: `Ban failed: HTTP ${res.status}` };
+    } catch (err) {
+      return { ok: false, message: `Ban failed: ${(err as Error).message}` };
     }
   }
 
