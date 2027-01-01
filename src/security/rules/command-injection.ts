@@ -69,7 +69,7 @@ const CMD_PATTERNS: Array<{
   {
     id: 'cmd.binary_path',
     pattern:
-      /(?:^|[\s;|&"'`(])\/(?:bin|usr\/bin|sbin|usr\/sbin)\/(?:sh|bash|zsh|dash|ksh|csh|nc|ncat|netcat|curl|wget|python[23]?|perl|ruby|php|whoami|id|cat|chmod)\b/i,
+      /(?:^|[\s;|&"'`(=:,])\/(?:bin|usr\/bin|sbin|usr\/sbin)\/(?:sh|bash|zsh|dash|ksh|csh|nc|ncat|netcat|curl|wget|python[23]?|perl|ruby|php|whoami|id|cat|chmod)\b/i,
     severity: 'high',
     message: 'Reference to sensitive Unix command binary path detected',
   },

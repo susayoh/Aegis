@@ -174,6 +174,17 @@ export function proxyWebSocketUpgrade(opts: WebSocketProxyOptions): void {
     clientSocket.pipe(socket);
     socket.pipe(clientSocket);
 
+    // Node http.Server accepts sockets with allowHalfOpen: true, so close the
+    // return direction cleanly when either peer sends FIN.
+    socket.on('end', () => {
+      if (!clientSocket.writableEnded && !clientSocket.destroyed) clientSocket.end();
+      if (!socket.writableEnded && !socket.destroyed) socket.end();
+    });
+    clientSocket.on('end', () => {
+      if (!socket.writableEnded && !socket.destroyed) socket.end();
+      if (!clientSocket.writableEnded && !clientSocket.destroyed) clientSocket.end();
+    });
+
     socket.on('error', (err) => {
       clientSocket.destroy();
       finalize(err);

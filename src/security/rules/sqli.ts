@@ -85,7 +85,7 @@ const SQLI_SIGNATURES: SqliSignature[] = [
   {
     id: 'sqli.time_based',
     pattern:
-      /\b(?:pg_sleep|sleep|benchmark)\s*\(\s*\d|\bwaitfor\s+delay\s+['"]\d{1,2}:\d{2}|\bdbms_pipe\.receive_message\s*\(/i,
+      /\b(?:pg_sleep|sleep|benchmark)\s*\(\s*\d|\bwaitfor\s+delay\s+['"]\d{1,2}:\d{1,2}|\bdbms_pipe\.receive_message\s*\(/i,
     severity: 'critical',
     message: 'Time-based blind SQL injection attempt detected',
   },

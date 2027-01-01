@@ -197,8 +197,14 @@ export function decodeVariants(
   if (context.checkPercent) {
     for (let depth = 1; depth <= options.maxDecodeDepth; depth++) {
       const step = decodePercentOnce(current, depth === 1 && context.plusAsSpace);
-      if (step.malformed) malformedPercentEncoding = true;
-      if (step.invalidUtf8) invalidUtf8Sequence = true;
+      // Only flag malformed % sequences on raw input (depth 1); decoded literal '%'
+      // produced from valid '%25' (e.g. "100%25+pure") is legitimate text.
+      if (depth === 1 && step.malformed) malformedPercentEncoding = true;
+      if (depth === 1 && step.invalidUtf8) invalidUtf8Sequence = true;
+      // Still catch invalid/overlong UTF-8 introduced by double-encoding (e.g. %25c0%25af).
+      if (depth > 1 && step.invalidUtf8 && /%[0-9a-fA-F]{2}/.test(current)) {
+        invalidUtf8Sequence = true;
+      }
       if (!step.changed) break;
 
       current = step.value;

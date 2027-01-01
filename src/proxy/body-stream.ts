@@ -203,6 +203,7 @@ export function prepareRequestBody(
       req.on('end', () => replay.end());
       req.on('error', (err) => replay.destroy(err));
       req.on('aborted', () => replay.destroy(new Error('Client aborted request')));
+      req.resume();
 
       resolve({
         kind: 'ok',
