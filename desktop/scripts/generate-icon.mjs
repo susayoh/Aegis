@@ -120,21 +120,22 @@ function renderIcon(size) {
           const col = [0, 0, 0, 0];
 
           if (insideRoundedRect(px, py, size, pad, radius)) {
-            blend(col, 11, 16, 32, 255); // #0b1020
+            blend(col, 20, 19, 17, 255); // #141311 darkroom charcoal
             const nx = (px / size - 0.5) * 2;
             const ny = (py / size - 0.5) * 2;
 
             if (insideShield(nx, ny)) {
               const g = Math.max(0, Math.min(1, (nx + ny + 1.4) / 2.8));
-              const sr = Math.round(14 * (1 - g) + 37 * g);
-              const sg = Math.round(165 * (1 - g) + 99 * g);
-              const sb = Math.round(233 * (1 - g) + 235 * g);
+              // Terracotta (#e28363 -> #d97757) to warm gold (#d4a853)
+              const sr = Math.round(226 * (1 - g) + 212 * g);
+              const sg = Math.round(131 * (1 - g) + 168 * g);
+              const sb = Math.round(99 * (1 - g) + 83 * g);
               blend(col, sr, sg, sb, 255);
 
               if (insideShield(nx * 1.24, ny * 1.24)) {
-                blend(col, 15, 23, 42, 255);
+                blend(col, 24, 23, 20, 255); // #181714 inner warm base
                 if (insideLetterA(nx, ny)) {
-                  blend(col, 230, 236, 255, 255);
+                  blend(col, 236, 234, 228, 255); // #eceae4 warm cream
                 }
               }
             }

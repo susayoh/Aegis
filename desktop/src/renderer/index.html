@@ -8,159 +8,259 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="shell">
-    <aside class="sidebar">
-      <div class="brand">
-        <span class="shield">A</span>
+  <div class="app-shell">
+    <!-- Top Editorial Darkroom Bar (XscalaR style) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="wordmark">Aegis</span>
+        <span id="modePill" class="chip chip-muted">Reverse Proxy · WAF</span>
+        <span id="enginePill" class="chip chip-status-stopped">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusLabel">Stopped</span>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <span id="topCounters" class="counters-mono">0 blocked · 0 req</span>
+        <button id="sampleBtn" class="tb-btn" type="button" disabled>Sample Traffic</button>
+        <button id="reloadBtn" class="tb-btn" type="button" disabled>Reload</button>
+        <button id="primaryToggleBtn" class="tb-btn btn-primary-glow" type="button">Start Aegis</button>
+        <button id="settingsBtn" class="tb-btn" type="button">Settings</button>
+      </div>
+    </header>
+
+    <!-- 3-Column Studio Body -->
+    <div class="studio-body">
+      <!-- Left Rail: Events & Bans (mirrors XscalaR Queue / Recent) -->
+      <aside class="left-rail">
+        <div class="rail-tabs">
+          <button class="rail-tab active" data-rail="events" type="button">
+            EVENTS (<span id="eventsCount">0</span>)
+          </button>
+          <button class="rail-tab" data-rail="bans" type="button">
+            BANS (<span id="bansCount">0</span>)
+          </button>
+        </div>
+        <div class="rail-subbar">
+          <span id="railHint" class="rail-hint">Live security events</span>
+          <button id="refreshOverviewBtn" class="link-muted" type="button">refresh</button>
+        </div>
+        <div id="railEvents" class="rail-list">
+          <div class="rail-empty">Start Aegis to stream blocked requests and security events.</div>
+        </div>
+        <div id="railBans" class="rail-list" hidden>
+          <div class="rail-empty">No active IP bans.</div>
+        </div>
+      </aside>
+
+      <!-- Center Workspace + Bottom Docked Engine Log -->
+      <section class="center-col">
+        <div class="canvas-toolbar">
+          <div class="canvas-tb-left">
+            <span class="tb-eyebrow">VIEW</span>
+            <div class="seg-group">
+              <button class="seg-btn active" data-view="dashboard" type="button">Dashboard</button>
+              <button class="seg-btn" data-view="traffic" type="button">Traffic</button>
+            </div>
+            <span class="tb-divider"></span>
+            <span id="latencyReadout" class="tb-mono-info">p50 - · p95 - · p99 -</span>
+          </div>
+          <div class="canvas-tb-right">
+            <span id="toast" class="toast-inline"></span>
+            <button id="browserBtn" class="tb-btn compact" type="button" disabled>Browser</button>
+            <button id="openLogsBtn" class="tb-btn compact" type="button">Explorer</button>
+          </div>
+        </div>
+
+        <div class="studio-canvas">
+          <!-- Stopped / Error Empty State -->
+          <div id="emptyState" class="empty-state">
+            <div class="empty-card studio-card">
+              <div class="empty-emblem">A</div>
+              <h1 class="font-serif-editorial">Aegis is standing by</h1>
+              <p>Start in <strong>Demo Mode</strong> to spin up built-in web &amp; API backends and inspect live WAF protection immediately, or point <strong>Quick Proxy</strong> at your own app in the right panel.</p>
+              <div class="empty-actions">
+                <button id="emptyStartBtn" class="tb-btn btn-primary-glow lg" type="button">Start Aegis</button>
+                <button id="emptySettingsBtn" class="tb-btn lg" type="button">Open Settings</button>
+              </div>
+              <div id="errorBox" class="error-box" hidden></div>
+            </div>
+          </div>
+
+          <!-- Embedded Live Aegis Dashboard -->
+          <iframe id="dashboardFrame" class="dashboard-frame" title="Aegis Live Dashboard" hidden></iframe>
+
+          <!-- Compact Live Traffic View -->
+          <div id="trafficView" class="traffic-view" hidden>
+            <table class="traffic-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>IP</th>
+                  <th>Method</th>
+                  <th>Path</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                  <th>Latency</th>
+                  <th>Route</th>
+                </tr>
+              </thead>
+              <tbody id="trafficTableBody">
+                <tr><td colspan="8" class="td-empty">No traffic yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Docked Engine Log (mirrors XscalaR ENGINE LOG) -->
+        <div class="engine-log-dock">
+          <div class="engine-log-header">
+            <span class="engine-log-title">ENGINE LOG</span>
+            <div class="engine-log-actions">
+              <button id="copyLogsBtn" class="link-muted" type="button">copy</button>
+              <button id="clearLogsBtn" class="link-muted" type="button">clear</button>
+            </div>
+          </div>
+          <div id="logViewer" class="engine-log-body"></div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Quick Controls (mirrors XscalaR QUICK PRESET) -->
+      <aside class="right-rail">
+        <div class="rr-header">
+          <span class="rr-eyebrow">QUICK CONTROLS</span>
+          <button id="allSettingsLink" class="link-muted" type="button">All settings →</button>
+        </div>
+
+        <div class="rr-section">
+          <div class="rr-label">ENGINE</div>
+          <div id="engineMeta" class="rr-mono-meta">aegis-cli · stopped</div>
+          <div class="rr-btn-pair">
+            <button id="startBtn" class="tb-btn full-center" type="button">Start</button>
+            <button id="stopBtn" class="tb-btn full-center" type="button" disabled>Stop</button>
+          </div>
+          <button id="restartBtn" class="tb-btn full-center mt-6" type="button" disabled>Restart Proxy</button>
+        </div>
+
+        <div class="rr-section">
+          <div class="rr-label">LAUNCH MODE</div>
+          <div class="seg-grid-3">
+            <button class="seg-opt" data-mode="demo" type="button">Demo</button>
+            <button class="seg-opt" data-mode="quick" type="button">Quick</button>
+            <button class="seg-opt" data-mode="file" type="button">File</button>
+          </div>
+        </div>
+
+        <div class="rr-section">
+          <div class="rr-label">WAF MODE</div>
+          <div class="seg-grid-2">
+            <button class="seg-opt" data-waf="enforce" type="button">Enforce</button>
+            <button class="seg-opt" data-waf="monitor" type="button">Monitor</button>
+          </div>
+        </div>
+
+        <div class="rr-section" id="rrUpstreamWrap">
+          <div class="rr-label">UPSTREAM URL</div>
+          <input id="rrUpstreamInput" class="studio-input" type="url" placeholder="http://127.0.0.1:3000">
+        </div>
+
+        <div class="rr-section">
+          <div class="rr-label">LISTEN PORT</div>
+          <input id="rrPortInput" class="studio-input font-mono" type="number" min="1" max="65535" value="8080">
+        </div>
+
+        <div class="rr-section">
+          <div class="rr-label">CONFIG</div>
+          <div id="rrConfigPath" class="rr-mono-meta truncate">managed config</div>
+          <div class="rr-btn-pair">
+            <button id="openCfgBtn" class="tb-btn full-center" type="button">Open…</button>
+            <button id="rrBrowseBtn" class="tb-btn full-center" type="button">Browse</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Settings Modal (XscalaR SettingsModal style) -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal-dialog modal-enter" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+      <div class="modal-header">
         <div>
-          <div class="brand-name">Aegis WAF</div>
-          <div class="brand-sub">Desktop Console</div>
+          <h2 id="settingsHeading" class="font-serif-editorial modal-title">Settings</h2>
+          <p class="modal-sub">Persisted automatically to application userData</p>
+        </div>
+        <div class="modal-header-right">
+          <span class="chip chip-sage">Auto-saved</span>
+          <button id="closeSettingsBtn" class="tb-btn" type="button">Done (Esc)</button>
         </div>
       </div>
 
-      <div class="status-card">
-        <div class="status-row">
-          <span id="statusDot" class="dot dot-stopped"></span>
-          <span id="statusLabel" class="status-label">Stopped</span>
-        </div>
-        <div id="statusMeta" class="status-meta">Not running</div>
-        <div class="btn-row">
-          <button id="startBtn" class="btn primary" type="button">Start</button>
-          <button id="stopBtn" class="btn danger" type="button" disabled>Stop</button>
-          <button id="restartBtn" class="btn" type="button" disabled>Restart</button>
-        </div>
-      </div>
-
-      <nav class="nav">
-        <button class="nav-item active" data-tab="dashboard" type="button">Live Dashboard</button>
-        <button class="nav-item" data-tab="logs" type="button">Process Logs</button>
-        <button class="nav-item" data-tab="settings" type="button">Config &amp; Settings</button>
-      </nav>
-
-      <div class="actions-section">
-        <div class="section-title">Quick Actions</div>
-        <button id="sampleBtn" class="btn full" type="button" disabled>Fire Sample Traffic &amp; Attacks</button>
-        <button id="reloadBtn" class="btn full" type="button" disabled>Hot-Reload Config</button>
-        <button id="browserBtn" class="btn full" type="button" disabled>Open in Browser</button>
-        <button id="openCfgBtn" class="btn full" type="button">Open Config File</button>
-        <button id="openLogsBtn" class="btn full" type="button">Open Logs Folder</button>
-      </div>
-
-      <div class="toast" id="toast"></div>
-    </aside>
-
-    <main class="workspace">
-      <section id="tab-dashboard" class="tab active">
-        <div id="emptyState" class="empty-state">
-          <div class="empty-shield">A</div>
-          <h1>Aegis WAF is stopped</h1>
-          <p id="emptyDesc">Start in <strong>Demo Mode</strong> to launch built-in dummy backends and watch live WAF protection immediately, or switch to <strong>Quick Proxy</strong> / <strong>Config File</strong> in Settings to protect your own app.</p>
-          <div class="empty-actions">
-            <button id="emptyStartBtn" class="btn primary large" type="button">Start Aegis</button>
-            <button id="emptySettingsBtn" class="btn large" type="button">Configure Upstream</button>
+      <div class="modal-body">
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span class="rr-eyebrow">LAUNCH &amp; UPSTREAM</span>
+            <span id="modalStateBadge" class="chip chip-status-stopped">Stopped</span>
           </div>
-          <div id="errorBox" class="error-box"></div>
-        </div>
-        <iframe id="dashboardFrame" class="dashboard-frame" title="Aegis Live Dashboard" hidden></iframe>
-      </section>
-
-      <section id="tab-logs" class="tab">
-        <header class="tab-header">
-          <div>
-            <h2>Process Logs</h2>
-            <p class="muted">Live stdout/stderr stream from Aegis and built-in demo upstreams.</p>
+          <div class="field">
+            <label class="label" for="upstreamUrl">Upstream URL (Quick Proxy mode)</label>
+            <input id="upstreamUrl" class="studio-input" type="url" placeholder="http://127.0.0.1:3000">
           </div>
-          <div class="btn-row">
-            <button id="copyLogsBtn" class="btn" type="button">Copy All</button>
-            <button id="clearLogsBtn" class="btn" type="button">Clear</button>
-          </div>
-        </header>
-        <div id="logViewer" class="log-viewer"></div>
-      </section>
-
-      <section id="tab-settings" class="tab">
-        <header class="tab-header">
-          <div>
-            <h2>Config &amp; Settings</h2>
-            <p class="muted">Choose how Aegis runs. Changes save locally and apply on next start or restart.</p>
-          </div>
-        </header>
-        <form id="settingsForm" class="settings-form">
-          <div class="field-group">
-            <label class="label">Launch Mode</label>
-            <div class="mode-cards">
-              <label class="mode-card">
-                <input type="radio" name="configMode" value="demo">
-                <span><strong>Demo Mode</strong><small>Runs Aegis + built-in dummy web/api backends</small></span>
-              </label>
-              <label class="mode-card">
-                <input type="radio" name="configMode" value="quick">
-                <span><strong>Quick Proxy</strong><small>Put Aegis in front of one upstream URL</small></span>
-              </label>
-              <label class="mode-card">
-                <input type="radio" name="configMode" value="file">
-                <span><strong>Config File</strong><small>Use your own aegis.json / aegis.yaml</small></span>
-              </label>
-            </div>
-          </div>
-
-          <div class="grid-2" id="quickFields">
-            <div class="field">
-              <label class="label" for="upstreamUrl">Upstream URL</label>
-              <input id="upstreamUrl" type="url" placeholder="http://127.0.0.1:3000">
-            </div>
-            <div class="field">
-              <label class="label" for="securityMode">WAF Mode</label>
-              <select id="securityMode">
-                <option value="enforce">Enforce (block attacks)</option>
-                <option value="monitor">Monitor (log only, no blocks)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field" id="fileFields" hidden>
-            <label class="label" for="configPath">Config File Path (.json / .yaml)</label>
+          <div class="field mt-10">
+            <label class="label" for="configPath">Custom Config File (.json / .yaml)</label>
             <div class="file-row">
-              <input id="configPath" type="text" placeholder="C:\path\to\aegis.json">
-              <button id="browseBtn" class="btn" type="button">Browse…</button>
+              <input id="configPath" class="studio-input font-mono" type="text" placeholder="C:\path\to\aegis.json">
+              <button id="browseBtn" class="tb-btn" type="button">Browse…</button>
             </div>
           </div>
+          <div class="grid-2 mt-10">
+            <div class="field">
+              <label class="label" for="demoWebPort">Demo Web Port</label>
+              <input id="demoWebPort" class="studio-input font-mono" type="number" min="1" max="65535" value="13000">
+            </div>
+            <div class="field">
+              <label class="label" for="demoApiPort">Demo API Port</label>
+              <input id="demoApiPort" class="studio-input font-mono" type="number" min="1" max="65535" value="13001">
+            </div>
+          </div>
+        </div>
 
+        <div class="settings-card">
+          <div class="settings-card-head">
+            <span class="rr-eyebrow">SECURITY &amp; ACCESS</span>
+          </div>
           <div class="grid-2">
             <div class="field">
-              <label class="label" for="listenPort">Aegis Listen Port</label>
-              <input id="listenPort" type="number" min="1" max="65535" value="8080">
+              <label class="label" for="securityMode">WAF Mode</label>
+              <select id="securityMode" class="studio-select">
+                <option value="enforce">Enforce (block attacks)</option>
+                <option value="monitor">Monitor (log only)</option>
+              </select>
             </div>
             <div class="field">
-              <label class="label" for="adminApiKey">Admin API Key (optional)</label>
-              <input id="adminApiKey" type="password" placeholder="Leave blank for local-only open dashboard">
+              <label class="label" for="listenPort">Listen Port</label>
+              <input id="listenPort" class="studio-input font-mono" type="number" min="1" max="65535" value="8080">
             </div>
           </div>
-
-          <div class="grid-2" id="demoPorts">
-            <div class="field">
-              <label class="label" for="demoWebPort">Demo Web Upstream Port</label>
-              <input id="demoWebPort" type="number" min="1" max="65535" value="13000">
-            </div>
-            <div class="field">
-              <label class="label" for="demoApiPort">Demo API Upstream Port</label>
-              <input id="demoApiPort" type="number" min="1" max="65535" value="13001">
-            </div>
+          <div class="field mt-10">
+            <label class="label" for="adminApiKey">Admin API Key (optional)</label>
+            <input id="adminApiKey" class="studio-input font-mono" type="password" placeholder="Leave blank for open local dashboard">
           </div>
-
-          <div class="checks">
-            <label class="check"><input id="autoStart" type="checkbox"> Auto-start Aegis when Desktop opens</label>
+          <div class="checks mt-12">
+            <label class="check"><input id="autoStart" type="checkbox"> Auto-start Aegis when desktop app opens</label>
             <label class="check"><input id="minimizeToTray" type="checkbox"> Keep running in system tray when window closes</label>
           </div>
+        </div>
+      </div>
 
-          <div class="btn-row">
-            <button class="btn primary" type="submit">Save Settings</button>
-            <button id="saveAndRestartBtn" class="btn" type="button">Save &amp; Start / Restart</button>
-          </div>
-        </form>
-      </section>
-    </main>
+      <div class="modal-footer">
+        <span class="modal-foot-hint">Changes apply on next start or click Apply &amp; Restart</span>
+        <div class="rr-btn-pair">
+          <button id="saveSettingsBtn" class="tb-btn" type="button">Save</button>
+          <button id="saveAndRestartBtn" class="tb-btn btn-primary-glow" type="button">Apply &amp; Restart</button>
+        </div>
+      </div>
+    </div>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>

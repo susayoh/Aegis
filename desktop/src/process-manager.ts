@@ -89,7 +89,12 @@ function httpGetStatus(url: string, headers: Record<string, string> = {}, timeou
   });
 }
 
-function httpPost(url: string, headers: Record<string, string> = {}, timeoutMs = 2000): Promise<{ status: number; body: string }> {
+function httpRequestJson(
+  url: string,
+  method: 'GET' | 'POST' | 'DELETE',
+  headers: Record<string, string> = {},
+  timeoutMs = 2000,
+): Promise<{ status: number; body: string }> {
   return new Promise((resolve, reject) => {
     const parsed = new URL(url);
     const req = http.request(
@@ -97,7 +102,7 @@ function httpPost(url: string, headers: Record<string, string> = {}, timeoutMs =
         hostname: parsed.hostname,
         port: parsed.port || 80,
         path: `${parsed.pathname}${parsed.search}`,
-        method: 'POST',
+        method,
         headers,
         timeout: timeoutMs,
       },
@@ -113,6 +118,10 @@ function httpPost(url: string, headers: Record<string, string> = {}, timeoutMs =
     req.on('error', reject);
     req.end();
   });
+}
+
+function httpPost(url: string, headers: Record<string, string> = {}, timeoutMs = 2000): Promise<{ status: number; body: string }> {
+  return httpRequestJson(url, 'POST', headers, timeoutMs);
 }
 
 export class AegisProcessManager extends EventEmitter {
@@ -343,6 +352,53 @@ export class AegisProcessManager extends EventEmitter {
       return { ok: false, message: `Reload returned HTTP ${res.status}: ${res.body.slice(0, 160)}` };
     } catch (err) {
       return { ok: false, message: `Reload failed: ${(err as Error).message}` };
+    }
+  }
+
+  public async getOverview(): Promise<unknown | null> {
+    if (this.state !== 'running' || !this.activeBaseUrl || !this.activeSettings) {
+      return null;
+    }
+    const headers: Record<string, string> = {};
+    if (this.activeSettings.adminApiKey) {
+      headers['X-API-Key'] = this.activeSettings.adminApiKey;
+    }
+    try {
+      const res = await httpRequestJson(
+        `${this.activeBaseUrl}${this.activeSettings.adminPrefix}/api/overview`,
+        'GET',
+        headers,
+        1500,
+      );
+      if (res.status !== 200) return null;
+      return JSON.parse(res.body) as unknown;
+    } catch {
+      return null;
+    }
+  }
+
+  public async unbanIp(ip: string): Promise<{ ok: boolean; message: string }> {
+    if (this.state !== 'running' || !this.activeBaseUrl || !this.activeSettings) {
+      return { ok: false, message: 'Aegis is not running.' };
+    }
+    const headers: Record<string, string> = {};
+    if (this.activeSettings.adminApiKey) {
+      headers['X-API-Key'] = this.activeSettings.adminApiKey;
+    }
+    try {
+      const res = await httpRequestJson(
+        `${this.activeBaseUrl}${this.activeSettings.adminPrefix}/api/bans/${encodeURIComponent(ip)}`,
+        'DELETE',
+        headers,
+        2000,
+      );
+      if (res.status === 200) {
+        this.pushLog('desktop', 'info', `Unbanned IP ${ip}`);
+        return { ok: true, message: `Unbanned ${ip}` };
+      }
+      return { ok: false, message: `Unban failed: HTTP ${res.status}` };
+    } catch (err) {
+      return { ok: false, message: `Unban failed: ${(err as Error).message}` };
     }
   }
 

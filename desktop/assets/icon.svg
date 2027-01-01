@@ -1,16 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0ea5e9"/>
-      <stop offset="100%" stop-color="#2563eb"/>
+      <stop offset="0%" stop-color="#e28363"/>
+      <stop offset="55%" stop-color="#d97757"/>
+      <stop offset="100%" stop-color="#d4a853"/>
     </linearGradient>
     <linearGradient id="inner" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#172554"/>
+      <stop offset="0%" stop-color="#1d1b18"/>
+      <stop offset="100%" stop-color="#12110f"/>
     </linearGradient>
   </defs>
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0b1020"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#141311" stroke="#2d2a25" stroke-width="4"/>
   <path d="M128 30 L210 62 L210 128 C210 179 175 212 128 228 C81 212 46 179 46 128 L46 62 Z" fill="url(#bg)"/>
   <path d="M128 46 L194 72 L194 127 C194 169 166 197 128 211 C90 197 62 169 62 127 L62 72 Z" fill="url(#inner)"/>
-  <path d="M128 74 L162 174 L145 174 L138 151 L118 151 L111 174 L94 174 Z M128 102 L122 135 L134 135 Z" fill="#e6ecff"/>
+  <path d="M128 74 L162 174 L145 174 L138 151 L118 151 L111 174 L94 174 Z M128 102 L122 135 L134 135 Z" fill="#eceae4"/>
 </svg>

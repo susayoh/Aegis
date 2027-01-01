@@ -13,6 +13,8 @@ export interface AegisDesktopApi {
   restart: (settings?: Partial<DesktopSettings>) => Promise<ProcessStatus>;
   reloadConfig: () => Promise<{ ok: boolean; message: string }>;
   fireSampleTraffic: () => Promise<{ ok: boolean; results: string[] }>;
+  getOverview: () => Promise<unknown | null>;
+  unbanIp: (ip: string) => Promise<{ ok: boolean; message: string }>;
   pickConfigFile: () => Promise<string | null>;
   openInBrowser: (url: string) => Promise<void>;
   openLogsFolder: () => Promise<void>;
@@ -32,6 +34,8 @@ const api: AegisDesktopApi = {
   restart: (settings) => ipcRenderer.invoke('aegis:restart', settings),
   reloadConfig: () => ipcRenderer.invoke('aegis:reload-config'),
   fireSampleTraffic: () => ipcRenderer.invoke('aegis:fire-sample-traffic'),
+  getOverview: () => ipcRenderer.invoke('aegis:get-overview'),
+  unbanIp: (ip) => ipcRenderer.invoke('aegis:unban-ip', ip),
   pickConfigFile: () => ipcRenderer.invoke('aegis:pick-config-file'),
   openInBrowser: (url) => ipcRenderer.invoke('aegis:open-in-browser', url),
   openLogsFolder: () => ipcRenderer.invoke('aegis:open-logs-folder'),

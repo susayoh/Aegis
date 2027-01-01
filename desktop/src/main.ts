@@ -121,7 +121,7 @@ function createWindow(): void {
     height: 860,
     minWidth: 960,
     minHeight: 620,
-    backgroundColor: '#0b1020',
+    backgroundColor: '#181714',
     title: 'Aegis WAF',
     icon,
     autoHideMenuBar: true,
@@ -203,6 +203,8 @@ function registerIpcHandlers(): void {
 
   ipcMain.handle('aegis:reload-config', () => processManager.reloadConfig());
   ipcMain.handle('aegis:fire-sample-traffic', () => processManager.fireSampleTraffic());
+  ipcMain.handle('aegis:get-overview', () => processManager.getOverview());
+  ipcMain.handle('aegis:unban-ip', (_event, ip: string) => processManager.unbanIp(String(ip || '')));
 
   ipcMain.handle('aegis:pick-config-file', async () => {
     const result = await dialog.showOpenDialog({
