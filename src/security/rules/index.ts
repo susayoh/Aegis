@@ -15,6 +15,7 @@ import {
   extractExcerpt,
   getTextCandidates,
   type DecodedHeader,
+  type DecodedJsonValue,
   type InspectionContext,
   type RuleMatch,
   type WafRule,
@@ -65,6 +66,61 @@ export function splitRawUrl(rawUrl: string): { rawPath: string; rawQuery: string
   };
 }
 
+const MAX_JSON_EXTRACT_DEPTH = 8;
+const MAX_JSON_EXTRACT_VALUES = 128;
+
+function extractJsonBodyValues(
+  bodyText: string | null,
+  contentType: string,
+  decoderOpts: DecoderOptions,
+): DecodedJsonValue[] {
+  if (!bodyText || !contentType.toLowerCase().includes('json')) return [];
+  const trimmed = bodyText.trim();
+  if (!trimmed || (trimmed[0] !== '{' && trimmed[0] !== '[')) return [];
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(trimmed) as unknown;
+  } catch {
+    return [];
+  }
+
+  const results: DecodedJsonValue[] = [];
+  const walk = (node: unknown, fieldPath: string, depth: number): void => {
+    if (results.length >= MAX_JSON_EXTRACT_VALUES || depth > MAX_JSON_EXTRACT_DEPTH) return;
+    if (typeof node === 'string') {
+      if (node.length === 0) return;
+      results.push({
+        path: fieldPath || '$',
+        // Percent-decode only when %XX triplets are present; malformedEncodingRule does not inspect jsonBodyValues,
+        // so legitimate prose like "50% off" in JSON stays unaffected.
+        decoded: decodeVariants(node, decoderOpts, {
+          checkPercent: /%[0-9a-fA-F]{2}/.test(node),
+          plusAsSpace: false,
+        }),
+      });
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (let i = 0; i < node.length; i++) {
+        if (results.length >= MAX_JSON_EXTRACT_VALUES) break;
+        walk(node[i], `${fieldPath}[${i}]`, depth + 1);
+      }
+      return;
+    }
+    if (node && typeof node === 'object') {
+      for (const [key, val] of Object.entries(node)) {
+        if (results.length >= MAX_JSON_EXTRACT_VALUES) break;
+        const nextPath = fieldPath ? `${fieldPath}.${key}` : key;
+        walk(val, nextPath, depth + 1);
+      }
+    }
+  };
+
+  walk(parsed, '', 0);
+  return results;
+}
+
 export function buildInspectionContext(input: BuildContextInput): InspectionContext {
   const { rawPath, rawQuery } = splitRawUrl(input.rawUrl);
   const decoderOpts: DecoderOptions = {
@@ -86,9 +142,11 @@ export function buildInspectionContext(input: BuildContextInput): InspectionCont
   });
   const base64QueryParams = extractBase64QueryParams(rawQuery, decoderOpts);
 
-  const isFormBody = (input.headers['content-type']?.toString() ?? '')
-    .toLowerCase()
-    .includes('application/x-www-form-urlencoded');
+  const contentTypeRaw = input.headers['content-type'];
+  const contentType = Array.isArray(contentTypeRaw)
+    ? contentTypeRaw[0] ?? ''
+    : contentTypeRaw ?? '';
+  const isFormBody = contentType.toLowerCase().includes('application/x-www-form-urlencoded');
   const bodyDecoded =
     input.bodyText !== null
       ? decodeVariants(input.bodyText, decoderOpts, {
@@ -96,6 +154,7 @@ export function buildInspectionContext(input: BuildContextInput): InspectionCont
           plusAsSpace: isFormBody,
         })
       : null;
+  const jsonBodyValues = extractJsonBodyValues(input.bodyText, contentType, decoderOpts);
 
   const headersDecoded: DecodedHeader[] = [];
   let totalHeadersBytes = 0;
@@ -118,10 +177,6 @@ export function buildInspectionContext(input: BuildContextInput): InspectionCont
   const userAgent = Array.isArray(uaHeader) ? uaHeader.join(' ') : uaHeader ?? '';
   const hostHeaderRaw = input.headers.host;
   const hostHeader = Array.isArray(hostHeaderRaw) ? hostHeaderRaw[0] ?? '' : hostHeaderRaw ?? '';
-  const contentTypeRaw = input.headers['content-type'];
-  const contentType = Array.isArray(contentTypeRaw)
-    ? contentTypeRaw[0] ?? ''
-    : contentTypeRaw ?? '';
 
   const clRaw = input.headers['content-length'];
   const clStr = Array.isArray(clRaw) ? clRaw[0] : clRaw;
@@ -149,6 +204,7 @@ export function buildInspectionContext(input: BuildContextInput): InspectionCont
     bodyDecoded,
     headersDecoded,
     base64QueryParams,
+    jsonBodyValues,
     totalHeadersBytes,
     headerCount: Math.floor(input.rawHeaders.length / 2),
     queryParamCount,

@@ -24,6 +24,11 @@ export interface DecodedHeader {
   decoded: DecodeResult;
 }
 
+export interface DecodedJsonValue {
+  path: string;
+  decoded: DecodeResult;
+}
+
 export interface InspectionContext {
   method: string;
   rawUrl: string;
@@ -42,6 +47,7 @@ export interface InspectionContext {
   bodyDecoded: DecodeResult | null;
   headersDecoded: DecodedHeader[];
   base64QueryParams: DecodedBase64Param[];
+  jsonBodyValues?: DecodedJsonValue[];
   totalHeadersBytes: number;
   headerCount: number;
   queryParamCount: number;
@@ -109,6 +115,13 @@ export function getTextCandidates(
   if (ctx.bodyDecoded) {
     for (const v of ctx.bodyDecoded.variants) {
       if (v.length > 0) candidates.push({ target: 'body', value: v });
+    }
+  }
+  if (ctx.jsonBodyValues) {
+    for (const entry of ctx.jsonBodyValues) {
+      for (const v of entry.decoded.variants) {
+        if (v.length > 0) candidates.push({ target: `body.json:${entry.path}`, value: v });
+      }
     }
   }
   if (options.includeHeaders) {

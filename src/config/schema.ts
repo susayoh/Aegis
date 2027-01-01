@@ -152,6 +152,7 @@ export const DEFAULT_PROBE_PATHS = [
   '/adminer.php',
   '/config.php',
   '/configuration.php',
+  '/web.config',
   '/server-status',
   '/server-info',
   '/actuator/env',

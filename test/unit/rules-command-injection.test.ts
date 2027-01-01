@@ -46,7 +46,25 @@ describe('Command injection rule', () => {
   it('allows multi-line benign JSON prose', () => {
     const body = JSON.stringify({
       message: 'Hello team!\nid: 42\ntype: feature\nI need to find a good book and cat food.',
+      discount: '50% off summer sale!',
     });
     expect(inspect('/api/messages', body).blocked).toBe(false);
+  });
+
+  it('blocks command injection, SQLi, and XSS inside decoded JSON string fields', () => {
+    const cases: Array<[string, string, string]> = [
+      ['/api/diagnostics', JSON.stringify({ host: 'example.com; whoami' }), 'command_injection'],
+      ['/api/diagnostics', JSON.stringify({ host: 'example%2ecom%3b%20whoami' }), 'command_injection'],
+      ['/api/diagnostics', JSON.stringify({ host: 'example%252ecom%253b%2509whoami' }), 'command_injection'],
+      ['/api/items', JSON.stringify({ user: "admin'\tOR\t1=1--" }), 'sqli'],
+      ['/api/items', JSON.stringify({ user: 'admin%27%20OR%201%3d1--' }), 'sqli'],
+      ['/api/comments', JSON.stringify({ comment: '<svg\tonload=alert(1)>' }), 'xss'],
+      ['/api/comments', JSON.stringify({ comment: '%3csvg%20onload%3dalert%281%29%3e' }), 'xss'],
+    ];
+    for (const [url, body, expectedCategory] of cases) {
+      const res = inspect(url, body);
+      expect(res.blocked, `Expected block for ${body}`).toBe(true);
+      expect(res.primaryMatch?.category).toBe(expectedCategory);
+    }
   });
 });

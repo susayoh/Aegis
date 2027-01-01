@@ -48,7 +48,7 @@ describe('Bot, scanner, honeypot & custom rules', () => {
   });
 
   it('blocks suspicious probe paths', () => {
-    for (const p of ['/.env', '/.git/config', '/wp-admin', '/wp-login.php', '/phpmyadmin/', '/.aws/credentials']) {
+    for (const p of ['/.env', '/.git/config', '/wp-admin', '/wp-login.php', '/phpmyadmin/', '/.aws/credentials', '/web.config']) {
       const res = inspect(p);
       expect(res.blocked).toBe(true);
       expect(res.primaryMatch?.ruleId).toBe('bot.probe_path');
