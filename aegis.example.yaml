@@ -1,0 +1,103 @@
+server:
+  host: 0.0.0.0
+  port: 8080
+  tls:
+    enabled: false
+  trustProxy: false
+  trustedProxies:
+    - 127.0.0.1/32
+    - "::1/128"
+  requestTimeoutMs: 30000
+  headersTimeoutMs: 15000
+  keepAliveTimeoutMs: 65000
+  shutdownTimeoutMs: 15000
+  proxyName: Aegis
+
+upstreams:
+  web:
+    url: http://127.0.0.1:3000
+    keepAlive: true
+    maxSockets: 64
+    maxFreeSockets: 16
+    healthPath: /health
+  api:
+    url: http://127.0.0.1:3001
+    keepAlive: true
+    maxSockets: 128
+    maxFreeSockets: 32
+    healthPath: /health
+
+routes:
+  - name: auth-api
+    pathPrefix: /api/auth
+    upstream: api
+    isAuthRoute: true
+    rateLimitTier: auth
+    websocket: false
+  - name: api
+    pathPrefix: /api
+    upstream: api
+    rateLimitTier: default
+    websocket: true
+  - name: web
+    pathPrefix: /
+    upstream: web
+    rateLimitTier: default
+    websocket: true
+
+security:
+  mode: enforce
+  bans:
+    enabled: true
+    violationThreshold: 5
+    violationWindowMs: 600000
+    durationsSec: [60, 300, 1800, 86400]
+    honeypotInstantBan: true
+  rateLimit:
+    enabled: true
+    tiers:
+      default:
+        capacity: 60
+        refillPerSecond: 10
+      auth:
+        capacity: 10
+        refillPerSecond: 0.5
+  cors:
+    enabled: true
+    allowedOrigins:
+      - https://app.example.com
+    allowCredentials: true
+  customRules:
+    - id: custom.block_legacy_debug
+      description: Block legacy debug query flag
+      category: custom
+      severity: medium
+      target: query
+      pattern: "(?:^|&)debug_shell=1(?:&|$)"
+      flags: i
+      action: block
+      score: 10
+
+admin:
+  enabled: true
+  prefix: /_aegis
+  auth:
+    enabled: false
+    exemptHealth: true
+    exemptReady: true
+
+logging:
+  accessLog:
+    enabled: true
+    stdout: true
+    file: ./logs/access.jsonl
+  securityLog:
+    enabled: true
+    stdout: false
+    file: ./logs/security.jsonl
+  level: info
+
+hotReload:
+  enabled: true
+  debounceMs: 300
+  watchSignals: true
